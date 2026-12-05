@@ -1,3 +1,5 @@
+<img src="docs/icon.png" width="96" alt="Kenni DSC Signer icon">
+
 # Kenni DSC Signer
 
 Sign PDFs on a Mac with a USB digital signature (DSC) token. Free and open source.

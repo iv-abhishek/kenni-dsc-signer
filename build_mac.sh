@@ -41,6 +41,7 @@ rm -rf build dist
 ./.venv/bin/python -m PyInstaller --noconfirm --clean --windowed \
   --name "Kenni DSC Signer" \
   --osx-bundle-identifier "app.kenni.dscsigner" \
+  --icon packaging/icon.icns \
   --add-data "dscsigner/ui:dscsigner/ui" \
   --collect-all pypdfium2 \
   --collect-all pypdfium2_raw \
