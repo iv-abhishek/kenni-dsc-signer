@@ -125,6 +125,13 @@ Built on [pyHanko](https://github.com/MatthiasValvekens/pyHanko) (PDF signing),
 [pypdfium2](https://github.com/pypdfium2-team/pypdfium2) (page rendering) and
 [pywebview](https://github.com/r0x0r/pywebview) (the window).
 
+## How it was built
+
+This project was written with AI assistance (Anthropic's Claude). It is
+tested end to end against a software token, and by the maintainer on a real
+ProxKey token with the result validated in Adobe Acrobat. It has not had an
+independent security audit. See [SECURITY.md](SECURITY.md).
+
 ## Contributing
 
 Token test reports are the most useful contribution. See

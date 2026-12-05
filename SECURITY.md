@@ -42,7 +42,9 @@ Please use **Security → Report a vulnerability** on the GitHub repository
 - Signatures validated independently with poppler's `pdfsig` and with Adobe
   Acrobat (real ProxKey token).
 
-This is a self-review, not an independent audit.
+The code was written with AI assistance (Anthropic's Claude), and the review
+above was carried out the same way. This is a self-review, not an independent
+audit.
 
 ## Known limits
 
