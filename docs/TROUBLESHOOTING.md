@@ -35,7 +35,7 @@ that receives your PIN, so the app asks before loading such a file.
 - Click **Use this driver** to accept it. The app remembers that exact file
   and asks again if the file ever changes.
 - Or fix the permissions once, after which the app stops asking. For ProxKey:
-  `sudo chmod -R o-w /usr/local/lib/wdProxKeyUsbKeyTool`
+  `sudo chmod o-w /usr/local/lib/wdProxKeyUsbKeyTool /usr/local/lib/wdProxKeyUsbKeyTool/*.dylib`
 
 ## The certificate is listed but greyed out
 
