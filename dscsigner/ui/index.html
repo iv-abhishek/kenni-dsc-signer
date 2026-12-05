@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kenni DSC Signer</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="bar">
+  <div class="brand"><span class="seal" aria-hidden="true"></span>Kenni DSC Signer</div>
+  <button id="openBtn" class="btn">Open PDF…</button>
+  <div id="docName" class="docname"></div>
+  <div class="spacer"></div>
+  <div id="pager" class="pager hidden">
+    <button id="prevBtn" class="btn icon" title="Previous page" aria-label="Previous page">‹</button>
+    <span id="pageLabel"></span>
+    <button id="nextBtn" class="btn icon" title="Next page" aria-label="Next page">›</button>
+    <span class="sep"></span>
+    <button id="zoomOut" class="btn icon" title="Zoom out" aria-label="Zoom out">−</button>
+    <button id="zoomFit" class="btn" title="Fit page width">Fit</button>
+    <button id="zoomIn" class="btn icon" title="Zoom in" aria-label="Zoom in">+</button>
+  </div>
+</header>
+
+<main class="layout">
+  <section id="viewer" class="viewer">
+    <div id="empty" class="empty">
+      <div class="empty-card">
+        <h1>Sign a PDF with your USB token</h1>
+        <p>Open a PDF, drag a box where the signature should go, and enter your token PIN.</p>
+        <button id="openBtn2" class="btn primary big">Open PDF…</button>
+        <p class="muted">or drop a PDF anywhere in this window</p>
+      </div>
+    </div>
+    <div id="pageWrap" class="page-wrap hidden">
+      <img id="pageImg" alt="PDF page" draggable="false">
+      <div id="sigBox" class="sigbox hidden">
+        <div class="sig-text">
+          <div>Digitally signed by</div>
+          <div id="sigName" class="sig-name">Your certificate name</div>
+          <div id="sigExtra"></div>
+        </div>
+        <div id="sigHandle" class="handle" title="Drag to resize"></div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div id="banner" class="banner hidden" role="status"></div>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Token and certificate</h2>
+        <button id="refreshBtn" class="btn small">Refresh</button>
+      </div>
+      <div id="tokenList" class="token-list"></div>
+      <button id="addDriverBtn" class="link">My token is not listed…</button>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Signature</h2></div>
+      <label class="check"><input type="checkbox" id="visibleChk" checked> Show a visible stamp on the page</label>
+      <div id="visibleOpts">
+        <label class="field"><span>Put the stamp on</span>
+          <select id="scopeSel">
+            <option value="current">This page only</option>
+            <option value="all">Every page (same position)</option>
+            <option value="first">First page</option>
+            <option value="last">Last page</option>
+          </select>
+        </label>
+        <p class="hint">Drag on the page to draw the box. Drag the box to move it, or its corner to resize.</p>
+      </div>
+      <label class="field"><span>Reason (optional)</span>
+        <input id="reasonInp" type="text" maxlength="120" placeholder="e.g. Approved">
+      </label>
+      <label class="field"><span>Location (optional)</span>
+        <input id="locationInp" type="text" maxlength="120" placeholder="e.g. Lucknow">
+      </label>
+    </section>
+
+    <section id="existingPanel" class="panel hidden">
+      <div class="panel-head"><h2>Signatures in this PDF</h2></div>
+      <div id="existingList"></div>
+      <p class="hint">“Unchanged” means the signed content has not been altered. This app does not check the issuing authority; Acrobat does that.</p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Save signed copy as</h2>
+        <button id="changeOutBtn" class="btn small" disabled>Change…</button></div>
+      <div id="outPath" class="path muted">Open a PDF first</div>
+      <p class="hint">Your original file is never changed.</p>
+    </section>
+
+    <div class="sign-row">
+      <button id="signBtn" class="btn primary big" disabled>Sign PDF</button>
+      <div id="signWhy" class="muted small"></div>
+    </div>
+  </aside>
+</main>
+
+<dialog id="pinDlg">
+  <form method="dialog" id="pinForm" autocomplete="off">
+    <h2 id="pinTitle">Enter token PIN</h2>
+    <p id="pinInfo" class="muted"></p>
+    <div id="pinWarn" class="warn hidden"></div>
+    <input id="pinInp" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Token PIN">
+    <div id="pinErr" class="error hidden" role="alert"></div>
+    <div class="dlg-actions">
+      <button type="button" id="pinCancel" class="btn">Cancel</button>
+      <button type="submit" id="pinOk" class="btn primary">Sign</button>
+    </div>
+    <p class="hint">The PIN goes straight to your token and is never saved.</p>
+  </form>
+</dialog>
+
+<div id="drop" class="drop hidden">Drop the PDF to open it</div>
+<script src="/app.js"></script>
+</body>
+</html>
