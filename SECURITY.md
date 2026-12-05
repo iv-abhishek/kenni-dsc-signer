@@ -62,6 +62,8 @@ This is a self-review, not an independent audit.
   certificate chains to a trusted root or has not been revoked. Use Adobe
   Acrobat for that.
 - **No trusted timestamp.** The signing time comes from your Mac's clock.
-- **Builds are not signed or notarized yet.** Build from source, from this
-  repository.
+- **Release DMGs are not Developer ID signed or notarized** unless the
+  release notes say so. macOS cannot vouch for where such a download came
+  from, so check its SHA-256 checksum against the release page, or build
+  from source.
 - **Dependencies are pinned by version, not by hash.**
