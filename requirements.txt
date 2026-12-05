@@ -1,0 +1,5 @@
+pyhanko==0.38.2
+python-pkcs11==0.10.1
+pypdfium2==5.15.2
+pywebview==6.2.1
+pillow==13.0.0
