@@ -17,7 +17,7 @@ Please use **Security → Report a vulnerability** on the GitHub repository
 | PIN | Typed into the app (or the token's own prompt), passed to the token for one job, then dropped. Never written to disk, never logged. |
 | Network | The app makes no outbound connections. |
 | Vendor drivers | Loaded only in a short-lived worker process, never in the app process. A crashing driver cannot take the app down. |
-| Driver files | A driver that is world-writable, sits in a world-writable folder, or belongs to another user account is refused. |
+| Driver files | A driver that is world-writable, sits in a world-writable folder, or belongs to another user account is not loaded until you accept it. The app then pins that file's SHA-256 and asks again if the file changes. |
 | Window ↔ app channel | A local service bound to 127.0.0.1 on a random port. Every call needs a random per-launch token. The window is started with a one-time launch code that is exchanged for the token once and then dies, so the token never appears in a URL or process listing. Host and Origin headers are checked, which blocks other websites and DNS rebinding. |
 | Interface | Strict Content-Security-Policy, no inline scripts, no remote resources, cannot be framed. All text is inserted as text, never as HTML. |
 | Your files | The original PDF is never modified. The signed copy is written to a temporary name and renamed only when complete. |

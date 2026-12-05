@@ -330,6 +330,14 @@ def api_add_driver(state, body):
         raise ApiError(str(exc))
 
 
+def api_accept_driver(state, body):
+    path = os.path.realpath(body.get("path") or "")
+    if path not in {d["path"] for d in drivers.find_drivers()}:
+        raise ApiError("Unknown token driver.")
+    drivers.accept_driver(path)
+    return {"ok": True}
+
+
 def _known_driver(path):
     path = os.path.realpath(path or "")
     if path not in {d["path"] for d in drivers.find_drivers() if not d["unsafe"]}:
@@ -438,6 +446,7 @@ ROUTES = {
     "/api/tokens": api_tokens,
     "/api/unlock-certs": api_unlock_certs,
     "/api/add-driver": api_add_driver,
+    "/api/accept-driver": api_accept_driver,
     "/api/choose-output": api_choose_output,
     "/api/sign": api_sign,
     "/api/reveal": api_reveal,

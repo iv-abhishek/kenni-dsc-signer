@@ -73,13 +73,47 @@ def unsafe_reason(path):
     except OSError:
         return "file cannot be read"
     if st.st_mode & 0o002:
-        return "refused: the driver file is writable by every user on this computer"
+        return "the driver file can be changed by any user account on this computer"
     if (parent.st_mode & 0o002) and not (parent.st_mode & 0o1000):
-        return "refused: the driver's folder is writable by every user on this computer"
+        return "the driver's folder can be changed by any user account on this computer"
     uid = getattr(os, "getuid", lambda: 0)()
     if st.st_uid not in (0, uid):
-        return "refused: the driver file belongs to another user account"
+        return "the driver file belongs to another user account"
     return ""
+
+
+def file_sha256(path):
+    import hashlib
+
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def accept_driver(path):
+    """Remember that the user chose to use this exact driver file.
+
+    The file's SHA-256 is stored, so if the file is ever replaced the app
+    asks again instead of loading the new one.
+    """
+    path = os.path.realpath(path)
+    cfg = load_config()
+    accepted = cfg.get("accepted_drivers", {})
+    accepted[path] = file_sha256(path)
+    cfg["accepted_drivers"] = accepted
+    save_config(cfg)
+
+
+def is_accepted(path):
+    want = load_config().get("accepted_drivers", {}).get(path)
+    if not want:
+        return False
+    try:
+        return file_sha256(path) == want
+    except OSError:
+        return False
 
 
 def brand_for(path):
@@ -173,7 +207,7 @@ def find_drivers():
                 "path": real,
                 "brand": brand_for(real),
                 "custom": custom,
-                "unsafe": unsafe_reason(real),
+                "unsafe": "" if not unsafe_reason(real) or is_accepted(real) else unsafe_reason(real),
             }
         )
 
