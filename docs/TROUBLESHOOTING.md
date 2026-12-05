@@ -12,6 +12,7 @@ file. See [TOKENS.md](TOKENS.md).
 A driver loaded but saw no token. Under the message the app lists each
 driver it checked and what that driver said.
 
+- Press **Refresh** again. A token that was busy for a moment can be missed.
 - Unplug the token, plug it in again, press **Refresh**.
 - Avoid USB hubs if possible; try another port or adapter.
 - Close other apps that may be holding the token (the vendor's token manager,
