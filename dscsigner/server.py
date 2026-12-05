@@ -283,25 +283,36 @@ def api_signatures(state, body):
         return {"signatures": [], "error": "%s: %s" % (type(exc).__name__, exc)}
 
 
-def api_tokens(state, body):
-    found = drivers.find_drivers()
-    results = [None] * len(found)
+def _is_generic(drv):
+    return "opensc" in os.path.basename(drv["path"]).lower()
 
-    def probe(i, drv):
+
+def api_tokens(state, body):
+    """Ask each installed driver what tokens it sees.
+
+    Drivers are asked one at a time, vendor drivers first. Two drivers talking
+    to the same USB token at the same moment can lock each other out, which
+    makes the token look unplugged. A generic driver (OpenSC) is not asked at
+    all once a vendor driver has found a token.
+    """
+    found = sorted(drivers.find_drivers(), key=_is_generic)
+    results = []
+    tokens_seen = 0
+    for drv in found:
         if drv["unsafe"]:
-            results[i] = dict(drv, ok=False, code="unsafe_driver", error=drv["unsafe"])
-            return
+            results.append(dict(drv, ok=False, code="unsafe_driver", error=drv["unsafe"]))
+            continue
+        if _is_generic(drv) and tokens_seen:
+            continue
         res = run_worker({"cmd": "probe", "lib": drv["path"]}, timeout=25)
+        if res.get("ok") and not res.get("tokens") and res.get("slots_total", 0) > 0 and not _is_generic(drv):
+            time.sleep(0.7)  # a token that was busy for a moment gets a second look
+            res = run_worker({"cmd": "probe", "lib": drv["path"]}, timeout=25)
         res["path"] = drv["path"]
         res["brand"] = drv["brand"]
         res["custom"] = drv["custom"]
-        results[i] = res
-
-    threads = [threading.Thread(target=probe, args=(i, d)) for i, d in enumerate(found)]
-    for t in threads:
-        t.start()
-    for t in threads:
-        t.join()
+        tokens_seen += len(res.get("tokens") or [])
+        results.append(res)
     return {"drivers": results}
 
 
