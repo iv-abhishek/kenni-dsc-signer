@@ -26,10 +26,16 @@ Usually an Intel-only driver on an Apple silicon Mac, or a driver that
 depends on files that are missing. See the Apple silicon section in
 [TOKENS.md](TOKENS.md).
 
-## A driver shows "refused: …"
+## "Driver found, but not loaded"
 
-The app will not load a driver file that other accounts on the computer
-could have modified. Reinstall the driver from the vendor's installer.
+The driver file can be changed by any user account on this Mac. Some vendor
+installers leave it that way (seen with the ProxKey driver). A driver is code
+that receives your PIN, so the app asks before loading such a file.
+
+- Click **Use this driver** to accept it. The app remembers that exact file
+  and asks again if the file ever changes.
+- Or fix the permissions once, after which the app stops asking. For ProxKey:
+  `sudo chmod -R o-w /usr/local/lib/wdProxKeyUsbKeyTool`
 
 ## The certificate is listed but greyed out
 

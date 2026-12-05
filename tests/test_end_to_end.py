@@ -53,6 +53,34 @@ def ink_in_box(path, index, frac):
     return inside, dark(im) - inside
 
 
+def driver_acceptance_checks(work):
+    """A driver file other accounts could modify is held back until accepted,
+    and held back again if the file changes."""
+    from dscsigner import drivers
+
+    cfg_dir = os.path.join(work, "cfg")
+    os.mkdir(cfg_dir)
+    drivers.config_dir = lambda: cfg_dir
+    loose = os.path.join(work, "libloose_pkcs11.so")
+    with open(loose, "wb") as f:
+        f.write(b"driver v1")
+    os.chmod(loose, 0o666)
+    os.environ["DSCSIGNER_EXTRA_DRIVERS"] = loose
+
+    def entry():
+        return [d for d in drivers.find_drivers() if d["path"] == os.path.realpath(loose)][0]
+
+    check("world-writable driver is held back", bool(entry()["unsafe"]))
+    drivers.accept_driver(loose)
+    check("accepted driver is allowed", entry()["unsafe"] == "")
+    with open(loose, "wb") as f:
+        f.write(b"driver v2 (replaced)")
+    check("replaced driver is held back again", bool(entry()["unsafe"]))
+    os.chmod(loose, 0o644)
+    check("driver with normal permissions needs no acceptance", entry()["unsafe"] == "")
+    del os.environ["DSCSIGNER_EXTRA_DRIVERS"]
+
+
 def main():
     work = tempfile.mkdtemp(prefix="dscsigner-test-")
     env = dict(os.environ, PYTHONPATH=ROOT)
@@ -169,6 +197,8 @@ def main():
     finally:
         proc.terminate()
         proc.wait(10)
+
+    driver_acceptance_checks(work)
 
     print()
     print("%d failed" % len(failures) if failures else "All checks passed")

@@ -270,7 +270,7 @@
     let tokenCount = 0;
     const failed = [];
     state.drivers.forEach((driver) => {
-      if (!driver.ok) { if (driver.custom) failed.push(driver); return; }
+      if (!driver.ok) { if (driver.custom && driver.code !== "unsafe_driver") failed.push(driver); return; }
       driver.tokens.forEach((token) => {
         tokenCount++;
         const head = el("div", "token-head");
@@ -320,13 +320,28 @@
       });
     });
     failed.forEach((d) => list.appendChild(el("div", "note warn", d.brand + ": " + d.error)));
+    // Drivers held back because other accounts on this Mac could modify them.
+    state.drivers.filter((d) => d.code === "unsafe_driver").forEach((d) => {
+      const note = el("div", "note warn");
+      note.appendChild(el("div", "", d.brand + " driver found, but not loaded: " + d.error + ". Some vendor installers leave it this way."));
+      const b = el("button", "link", "Use this driver");
+      b.addEventListener("click", async () => {
+        const res = await api("/api/accept-driver", { path: d.path });
+        if (!res.ok) return banner("err", [res.error]);
+        refreshTokens(false);
+      });
+      note.appendChild(b);
+      note.appendChild(el("div", "cert-meta", "The app remembers this exact file and asks again if it ever changes."));
+      note.title = d.path;
+      list.appendChild(note);
+    });
     if (!tokenCount) {
       const installed = state.drivers.filter((d) => d.ok).length;
       list.appendChild(el("div", "note", installed
         ? "No token detected. Plug in your USB token, then press Refresh."
         : "No token driver found on this Mac. Install your token's Mac driver, then press Refresh."));
       // Say what was checked, so a driver problem is visible.
-      state.drivers.forEach((d) => {
+      state.drivers.filter((d) => d.code !== "unsafe_driver").forEach((d) => {
         const what = d.ok
           ? "driver loaded, no token seen" + (d.slots_total >= 0 ? " (" + d.slots_total + " slot" + (d.slots_total === 1 ? "" : "s") + ")" : "")
           : (d.error || "could not be checked");
