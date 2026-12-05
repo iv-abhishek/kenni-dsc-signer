@@ -31,11 +31,26 @@ talks to the token's own Mac driver directly and does one job: sign PDFs.
 
 - macOS 13 or newer (developed on Apple silicon)
 - Your token's Mac driver, installed from the vendor or your DSC provider
-- Python 3.11 or newer to build (`brew install python@3.13`)
+- To build from source: Python 3.11 or newer (`brew install python@3.13`)
 
-## Build and run
+## Install
 
-There are no prebuilt downloads yet. Build it on your own Mac:
+**Download:** if a `.dmg` is listed under
+[Releases](https://github.com/iv-abhishek/kenni-dsc-signer/releases), open it
+and drag **Kenni DSC Signer** to Applications. Release builds are for Apple
+silicon Macs (M1 and newer).
+
+Unless the release notes say the build is notarized, macOS will block the
+first launch because the app is not signed with an Apple Developer ID:
+
+1. Open the app once and dismiss the warning.
+2. Go to System Settings → Privacy & Security, scroll down, and click
+   **Open Anyway** next to Kenni DSC Signer.
+
+Before doing that, check the download against the SHA-256 checksum published
+with the release: `shasum -a 256 ~/Downloads/Kenni-DSC-Signer-*.dmg`
+
+**Build it yourself** (the safer route, and the only one for Intel Macs):
 
 ```
 git clone https://github.com/iv-abhishek/kenni-dsc-signer.git
@@ -44,8 +59,9 @@ bash build_mac.sh
 open "dist/Kenni DSC Signer.app"
 ```
 
-The first build downloads the libraries and takes a few minutes. To run from
-source without building the app: `bash build_mac.sh --run`.
+Building needs Python 3.11 or newer. The first build downloads the libraries
+and takes a few minutes. To run from source without building the app:
+`bash build_mac.sh --run`.
 
 ## Using it
 
@@ -90,7 +106,7 @@ The full threat model, what was reviewed, and known limits are in
 - Non-Latin text (for example Hindi) in the visible stamp
 - Signing into an existing empty signature field
 - Batch signing of many files
-- A signed and notarized download
+- A Developer ID signed and notarized download
 
 ## How it works
 
